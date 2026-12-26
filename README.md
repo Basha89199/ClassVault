@@ -1,0 +1,105 @@
+# ClassVault
+
+ClassVault is a private student presentation-video platform. Videos will be
+hosted in Google Drive while ClassVault stores presentation details and links.
+
+## Project status
+
+The Django backend includes JWT student registration/login, profile, subjects,
+videos, watch history, video reports, student-capacity enforcement, and Django
+admin management. The React frontend includes landing, registration, login,
+dashboard, all subjects, video library, video submission, video player, and
+profile routes.
+
+The frontend expects these Django API routes under `/api`:
+
+- `POST /token/` and `POST /token/refresh/` for JWT authentication
+- `POST /accounts/register/` and `GET /accounts/me/`
+- `GET /subjects/` and `GET /subjects/{id}/`
+- `GET /videos/`, `GET /videos/{id}/`, and `POST /videos/`
+- `GET /watch-history/` and `POST /watch-history/`
+- `POST /videos/{id}/reports/`
+
+The frontend uses `http://127.0.0.1:8000/api/` by default. Set
+`VITE_API_BASE_URL` in a frontend `.env` file to use a different API base URL.
+Student accounts are capped at 300 (staff and superuser accounts are excluded).
+Students can browse subjects by name or code, filter and search the video
+library, and submit a presentation title, subject, description, date, and
+Google Drive link. Video files remain in Drive; ClassVault stores only their
+details and links.
+
+Staff create, edit, and delete subjects (with unique subject codes) and manage
+videos in Django admin at <http://127.0.0.1:8000/admin/>. Video records can be
+hidden from or restored to the student library there. Subject deletion is
+blocked while videos reference it, preserving those records.
+
+### Test the subject and video workflow
+
+1. Apply migrations with `python manage.py migrate`, then sign in to Django
+   admin and add a subject with a unique code, name, and description.
+2. Sign in to the frontend as a registered student and open **All subjects**.
+   Subject cards show their codes and open that subject's presentation library.
+3. Open **Submit presentation** and provide the title, subject, optional
+   description, presentation date, and an HTTPS Google Drive file-sharing URL.
+   ClassVault stores the link and metadata; it does not receive the video file.
+4. Use Django admin's video actions to hide or restore submitted videos.
+
+### Requirements
+
+- Python 3.10 or newer
+- Node.js 20 or newer and npm
+
+### Start the backend (Windows PowerShell)
+
+From the project root:
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Edit `backend\.env` and replace `DJANGO_SECRET_KEY` with a long random value.
+For example, generate one with:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Paste the generated value after `DJANGO_SECRET_KEY=` in `.env`. Then initialize
+the development database and start Django:
+
+```powershell
+python manage.py migrate
+python manage.py runserver
+```
+
+The Django admin is available at <http://127.0.0.1:8000/admin/>.
+
+### Start the frontend
+
+Open a second PowerShell window from the project root:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (normally <http://localhost:5173/>).
+Start Django as well for login, registration, and library data requests.
+
+### PostgreSQL configuration
+
+SQLite is used by default for local development. For PostgreSQL, set
+`DB_ENGINE=postgresql` in `backend\.env` and fill in `DB_NAME`, `DB_USER`,
+`DB_PASSWORD`, `DB_HOST`, and `DB_PORT`. The PostgreSQL driver is included in
+`requirements.txt`.
+
+## Google Drive note
+
+An embedded Drive player depends on Google Drive sharing permissions. The
+viewer must have access to the video; an embed does not bypass those
+permissions. Embedding also does not prevent downloading or screen recording.
