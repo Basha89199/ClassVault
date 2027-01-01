@@ -35,8 +35,8 @@ export async function submitVideo(payload, signal) {
   return response.data;
 }
 
-export async function recordWatchHistory(videoId, signal) {
-  const response = await api.post("/watch-history/", { video: videoId }, { signal });
+export async function updateVideo(videoId, payload, signal) {
+  const response = await api.patch(`/videos/${encodeURIComponent(videoId)}/`, payload, { signal });
   return response.data;
 }
 
@@ -103,6 +103,7 @@ export function getDisplayName(user) {
   return (
     user?.full_name ||
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
+    user?.roll_number ||
     user?.username ||
     user?.email ||
     "Student"
@@ -114,6 +115,7 @@ export function getPresenterName(video) {
   return (
     presenter?.full_name ||
     [presenter?.first_name, presenter?.last_name].filter(Boolean).join(" ") ||
+    presenter?.roll_number ||
     presenter?.username ||
     presenter?.name ||
     "Student presenter"

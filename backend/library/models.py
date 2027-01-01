@@ -57,8 +57,8 @@ class Video(models.Model):
     )
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
-    presentation_date = models.DateField()
-    drive_url = models.URLField(max_length=2048)
+    presentation_date = models.DateField(blank=True, null=True)
+    video_url = models.URLField(max_length=2048)
     drive_file_id = models.CharField(max_length=200, editable=False)
     is_hidden = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -70,13 +70,13 @@ class Video(models.Model):
     def clean(self):
         super().clean()
         try:
-            self.drive_file_id = extract_drive_file_id(self.drive_url)
+            self.drive_file_id = extract_drive_file_id(self.video_url)
         except ValidationError as error:
-            raise ValidationError({"drive_url": error.messages}) from error
+            raise ValidationError({"video_url": error.messages}) from error
 
     def save(self, *args, **kwargs):
-        self.drive_file_id = extract_drive_file_id(self.drive_url)
-        self.drive_url = self.drive_url.strip()
+        self.drive_file_id = extract_drive_file_id(self.video_url)
+        self.video_url = self.video_url.strip()
         super().save(*args, **kwargs)
 
     def __str__(self):

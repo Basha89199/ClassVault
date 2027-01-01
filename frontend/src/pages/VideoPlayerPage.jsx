@@ -1,23 +1,23 @@
-import { ArrowLeft, ExternalLink, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil, ShieldCheck, UserRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { InlineLoading, Notice } from "../components/Feedback.jsx";
 import { getErrorMessage } from "../services/api.js";
+import { useAuth } from "../services/auth.jsx";
 import {
   fetchVideo,
   getDriveFileId,
   getPresenterName,
-  recordWatchHistory,
   reportVideo
 } from "../services/library.js";
 
 export default function VideoPlayerPage() {
   const { videoId } = useParams();
+  const { user } = useAuth();
   const [video, setVideo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [historyError, setHistoryError] = useState("");
   const [reportError, setReportError] = useState("");
   const [reportSuccess, setReportSuccess] = useState("");
   const [reportReason, setReportReason] = useState("inappropriate");
@@ -44,21 +44,6 @@ export default function VideoPlayerPage() {
     return () => controller.abort();
   }, [load]);
 
-  useEffect(() => {
-    const currentVideoId = video?.id ?? video?.pk;
-    if (!currentVideoId) return undefined;
-
-    const controller = new AbortController();
-    setHistoryError("");
-    recordWatchHistory(currentVideoId, controller.signal).catch((requestError) => {
-      if (requestError.name !== "CanceledError") {
-        setHistoryError(getErrorMessage(requestError, "Watch history could not be saved."));
-      }
-    });
-
-    return () => controller.abort();
-  }, [video?.id, video?.pk]);
-
   async function handleReport(event) {
     event.preventDefault();
     setReportError("");
@@ -79,13 +64,14 @@ export default function VideoPlayerPage() {
     }
   }
 
-  const driveUrl = video?.drive_url || video?.google_drive_url || "";
+  const driveUrl = video?.video_url || video?.drive_url || video?.google_drive_url || "";
   const driveFileId = getDriveFileId(driveUrl);
   const suppliedId = /^[a-zA-Z0-9_-]{10,}$/.test(video?.drive_file_id || "")
     ? video.drive_file_id
     : null;
   const embedId = driveFileId || suppliedId;
   const subjectId = video?.subject?.id ?? video?.subject?.pk;
+  const isOwner = String(video?.presenter?.id ?? "") === String(user?.id ?? "");
 
   return (
     <>
@@ -113,7 +99,7 @@ export default function VideoPlayerPage() {
               <div className="player-unavailable">
                 <ShieldCheck size={28} />
                 <strong>Video link unavailable</strong>
-                <span>This presentation doesn’t include a valid Google Drive file link.</span>
+                <span>This presentation doesn’t include a valid video file link.</span>
               </div>
             )}
           </div>
@@ -126,16 +112,22 @@ export default function VideoPlayerPage() {
                 {video.presentation_date && <time dateTime={video.presentation_date}>{formatDate(video.presentation_date)}</time>}
               </div>
             </div>
-            {driveUrl && (
-              <a className="button button--secondary" href={driveUrl} target="_blank" rel="noreferrer">
-                Open in Drive <ExternalLink size={15} />
-              </a>
-            )}
+            <div className="player-details__actions">
+              {isOwner && (
+                <Link className="button button--secondary" to={`/videos/${encodeURIComponent(video.id ?? video.pk)}/edit`}>
+                  <Pencil size={15} /> Edit video
+                </Link>
+              )}
+              {driveUrl && (
+                <a className="button button--secondary" href={driveUrl} target="_blank" rel="noreferrer">
+                  Open video link <ExternalLink size={15} />
+                </a>
+              )}
+            </div>
           </div>
           <Notice kind="info">
             Playback depends on Google Drive sharing permissions. Embedding does not prevent downloading or screen recording.
           </Notice>
-          {historyError && <Notice>{historyError}</Notice>}
           {video.description && <p className="player-description">{video.description}</p>}
           <details className="report-panel">
             <summary>Report a problem with this video</summary>

@@ -10,7 +10,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [values, setValues] = useState({ username: "", password: "" });
+  const [values, setValues] = useState({ roll_number: "", password: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const message = location.state?.message;
@@ -40,12 +40,12 @@ export default function LoginPage() {
       {error && <Notice>{error}</Notice>}
       <form className="form-stack" onSubmit={handleSubmit}>
         <label className="field">
-          <span>Student username or email</span>
+          <span>Roll number</span>
           <input
             autoComplete="username"
-            value={values.username}
-            onChange={(event) => setValues({ ...values, username: event.target.value })}
-            placeholder="e.g. alex.morgan"
+            value={values.roll_number}
+            onChange={(event) => setValues({ ...values, roll_number: event.target.value })}
+            placeholder="Enter your roll number"
             required
           />
         </label>

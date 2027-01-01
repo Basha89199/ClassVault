@@ -16,7 +16,7 @@ export default function SubmitVideoPage() {
     subject: "",
     description: "",
     presentation_date: "",
-    drive_url: ""
+    video_url: ""
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -47,8 +47,8 @@ export default function SubmitVideoPage() {
     setError("");
     setSuccess("");
 
-    if (!getDriveFileId(values.drive_url)) {
-      setError("Enter a valid Google Drive file link. Make sure the URL includes a shareable file ID.");
+    if (!getDriveFileId(values.video_url)) {
+      setError("Enter a valid video link to a shareable file.");
       return;
     }
 
@@ -59,7 +59,7 @@ export default function SubmitVideoPage() {
         subject: values.subject,
         description: values.description.trim(),
         presentation_date: values.presentation_date,
-        drive_url: values.drive_url.trim()
+        video_url: values.video_url.trim()
       });
       setSuccess("Your presentation was submitted successfully.");
       setValues({
@@ -67,7 +67,7 @@ export default function SubmitVideoPage() {
         subject: "",
         description: "",
         presentation_date: "",
-        drive_url: ""
+        video_url: ""
       });
     } catch (requestError) {
       setError(getErrorMessage(requestError, "Your presentation could not be submitted."));
@@ -85,7 +85,7 @@ export default function SubmitVideoPage() {
       <PageHeading
         eyebrow="CONTRIBUTE TO YOUR CLASS"
         title="Share your presentation"
-        description="Add your presentation details and a Google Drive link to share it with your classmates."
+        description="Add a title, subject, and video link to share with your classmates."
       />
       <div className="submit-layout">
         <section className="form-card">
@@ -132,22 +132,22 @@ export default function SubmitVideoPage() {
               />
             </label>
             <label className="field">
-              <span>Presentation date</span>
-              <input type="date" value={values.presentation_date} onChange={(event) => update("presentation_date", event.target.value)} required />
+              <span>Presentation date (optional)</span>
+              <input type="date" value={values.presentation_date} onChange={(event) => update("presentation_date", event.target.value)} />
             </label>
             <label className="field">
-              <span>Google Drive video link</span>
+              <span>Video link</span>
               <div className="input-with-icon">
                 <Link2 size={17} />
                 <input
                   type="url"
-                  value={values.drive_url}
-                  onChange={(event) => update("drive_url", event.target.value)}
+                  value={values.video_url}
+                  onChange={(event) => update("video_url", event.target.value)}
                   placeholder="https://drive.google.com/file/d/…"
                   required
                 />
               </div>
-              <span className="field__hint">Use the share link for the video file, not a folder link.</span>
+              <span className="field__hint">Use a share link for a video file, not a folder link.</span>
             </label>
             <button className="button button--primary button--full" type="submit" disabled={submitting || subjectsLoading || !subjects.length}>
               {submitting ? "Submitting presentation…" : "Submit presentation"} <ArrowUpRight size={16} />
@@ -157,7 +157,7 @@ export default function SubmitVideoPage() {
         <aside className="submit-aside">
           <span className="submit-aside__icon"><ShieldCheck size={20} /></span>
           <span className="eyebrow">BEFORE YOU SHARE</span>
-          <h2>Check your Drive permissions</h2>
+          <h2>Check your video permissions</h2>
           <p>Your classmates need permission to view the file in Google Drive. Set sharing access appropriately before you submit.</p>
           <div className="submit-aside__note">
             <strong>About embedded videos</strong>

@@ -1,32 +1,38 @@
 # ClassVault
 
-ClassVault is a private student presentation-video platform. Videos will be
-hosted in Google Drive while ClassVault stores presentation details and links.
+ClassVault is a private student presentation-video platform. Video files are
+hosted externally while ClassVault stores presentation details and video links.
 
 ## Project status
 
-The Django backend includes JWT student registration/login, profile, subjects,
-videos, watch history, video reports, student-capacity enforcement, and Django
+The Django backend includes JWT student registration/login, student profiles,
+subjects, videos, video reports, student-capacity enforcement, and Django
 admin management. The React frontend includes landing, registration, login,
-dashboard, all subjects, video library, video submission, video player, and
-profile routes.
+dashboard, all subjects, video library, video submission and editing, video
+playback, and profile routes.
 
 The frontend expects these Django API routes under `/api`:
 
 - `POST /token/` and `POST /token/refresh/` for JWT authentication
 - `POST /accounts/register/` and `GET /accounts/me/`
 - `GET /subjects/` and `GET /subjects/{id}/`
-- `GET /videos/`, `GET /videos/{id}/`, and `POST /videos/`
-- `GET /watch-history/` and `POST /watch-history/`
+- `GET /videos/`, `GET /videos/{id}/`, `POST /videos/`, and `PATCH /videos/{id}/`
 - `POST /videos/{id}/reports/`
 
 The frontend uses `http://127.0.0.1:8000/api/` by default. Set
 `VITE_API_BASE_URL` in a frontend `.env` file to use a different API base URL.
 Student accounts are capped at 300 (staff and superuser accounts are excluded).
+Students register with a unique roll number, full name, email, year, section,
+admission year, and password. Existing accounts keep their existing IDs and
+roll-number values (formerly stored as usernames); existing students' new
+academic profile fields remain blank until updated.
+
 Students can browse subjects by name or code, filter and search the video
-library, and submit a presentation title, subject, description, date, and
-Google Drive link. Video files remain in Drive; ClassVault stores only their
-details and links.
+library, submit video titles, subjects, and video links, and edit their own
+videos. Video edits update the original record and preserve the uploader and
+creation time. Existing Google Drive links continue to be validated and played.
+Watch history access has been removed; its existing database table and records
+are retained.
 
 Staff create, edit, and delete subjects (with unique subject codes) and manage
 videos in Django admin at <http://127.0.0.1:8000/admin/>. Video records can be
@@ -40,8 +46,8 @@ blocked while videos reference it, preserving those records.
 2. Sign in to the frontend as a registered student and open **All subjects**.
    Subject cards show their codes and open that subject's presentation library.
 3. Open **Submit presentation** and provide the title, subject, optional
-   description, presentation date, and an HTTPS Google Drive file-sharing URL.
-   ClassVault stores the link and metadata; it does not receive the video file.
+   description and date, and a valid HTTPS video file link. ClassVault stores
+   the link and metadata; it does not receive the video file.
 4. Use Django admin's video actions to hide or restore submitted videos.
 
 ### Requirements

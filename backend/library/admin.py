@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Subject, Video, VideoReport, WatchHistory
+from .models import Subject, Video, VideoReport
 
 
 @admin.register(Subject)
@@ -27,20 +27,6 @@ class VideoAdmin(admin.ModelAdmin):
     @admin.action(description="Show selected videos to students")
     def show_videos(self, request, queryset):
         queryset.update(is_hidden=False)
-
-
-@admin.register(WatchHistory)
-class WatchHistoryAdmin(admin.ModelAdmin):
-    list_display = ("student", "video", "watched_at")
-    list_filter = ("watched_at",)
-    search_fields = ("student__username", "video__title")
-    readonly_fields = ("student", "video", "watched_at")
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
 
 
 @admin.register(VideoReport)

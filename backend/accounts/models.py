@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -18,3 +19,26 @@ class RegistrationCapacity(models.Model):
 
     def __str__(self):
         return f"{self.capacity} student accounts"
+
+
+class StudentProfile(models.Model):
+    class Year(models.TextChoices):
+        SECOND = "2nd", "2nd"
+        THIRD = "3rd", "3rd"
+        FOURTH = "4th", "4th"
+
+    class Section(models.TextChoices):
+        ONE = "1", "1"
+        TWO = "2", "2"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="student_profile",
+    )
+    year = models.CharField(max_length=3, choices=Year.choices, blank=True)
+    section = models.CharField(max_length=1, choices=Section.choices, blank=True)
+    admission_year = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user.get_username()} profile"

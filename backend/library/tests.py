@@ -1,5 +1,7 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
+from django.contrib import admin
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
@@ -58,7 +60,7 @@ class StudentLibraryApiTests(APITestCase):
             "description": "An overview of cell structure.",
             "subject": self.subject.pk,
             "presentation_date": "2026-12-20",
-            "drive_url": DRIVE_URL,
+            "video_url": DRIVE_URL,
         }
         data.update(overrides)
         return self.client.post("/api/videos/", data, format="json")
@@ -71,7 +73,7 @@ class StudentLibraryApiTests(APITestCase):
             subject=another_subject,
             submitted_by=self.other_student,
             presentation_date="2026-12-19",
-            drive_url=f"https://drive.google.com/file/d/{DRIVE_ID}abc/view",
+            video_url=f"https://drive.google.com/file/d/{DRIVE_ID}abc/view",
         )
 
         subject_response = self.client.get("/api/subjects/")
@@ -91,16 +93,17 @@ class StudentLibraryApiTests(APITestCase):
         self.assertEqual(video_response.data["count"], 1)
         self.assertEqual(video_response.data["results"][0]["subject"]["name"], "Biology")
         self.assertEqual(video_response.data["results"][0]["subject"]["subject_code"], "BIO101")
-        self.assertEqual(video_response.data["results"][0]["presenter"]["username"], "library-student")
+        self.assertEqual(video_response.data["results"][0]["presenter"]["roll_number"], "library-student")
         self.assertEqual(presenter_search_response.data["count"], 1)
 
-    def test_student_submission_extracts_and_returns_drive_file_id(self):
+    def test_student_submission_extracts_and_returns_video_file_id(self):
         response = self.make_video()
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["drive_file_id"], DRIVE_ID)
         self.assertEqual(response.data["description"], "An overview of cell structure.")
         self.assertEqual(response.data["presenter"]["id"], self.student.pk)
+        self.assertEqual(response.data["video_url"], DRIVE_URL)
         self.assertEqual(Video.objects.get().submitted_by, self.student)
 
     def test_student_api_does_not_allow_subject_management(self):
@@ -113,11 +116,11 @@ class StudentLibraryApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
         self.assertFalse(Subject.objects.filter(subject_code="PHY101").exists())
 
-    def test_invalid_drive_link_is_rejected(self):
-        response = self.make_video(drive_url=f"https://example.com/file/d/{DRIVE_ID}")
+    def test_invalid_video_link_is_rejected(self):
+        response = self.make_video(video_url=f"https://example.com/file/d/{DRIVE_ID}")
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("drive_url", response.data)
+        self.assertIn("video_url", response.data)
         self.assertFalse(Video.objects.exists())
 
     def test_hidden_video_is_not_visible_to_students(self):
@@ -126,7 +129,7 @@ class StudentLibraryApiTests(APITestCase):
             subject=self.subject,
             submitted_by=self.student,
             presentation_date="2026-12-20",
-            drive_url=DRIVE_URL,
+            video_url=DRIVE_URL,
             is_hidden=True,
         )
 
@@ -140,37 +143,80 @@ class StudentLibraryApiTests(APITestCase):
         video_response = self.make_video()
         self.client.force_authenticate(self.other_student)
 
+        view_response = self.client.get(
+            f"/api/videos/{video_response.data['id']}/"
+        )
         response = self.client.patch(
             f"/api/videos/{video_response.data['id']}/",
             {"title": "Edited title"},
             format="json",
         )
 
-        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.assertEqual(view_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(Video.objects.get().title, "Cell structure presentation")
 
-    def test_watch_history_is_idempotent_and_private_to_each_student(self):
+    def test_student_can_edit_own_video_in_place(self):
         video_response = self.make_video()
-        video_id = video_response.data["id"]
-
-        first_response = self.client.post(
-            "/api/watch-history/",
-            {"video": video_id},
+        video = Video.objects.get()
+        original_created_at = video.created_at
+        Video.objects.filter(pk=video.pk).update(updated_at="2026-01-01T00:00:00Z")
+        previous_updated_at = video.updated_at
+        response = self.client.patch(
+            f"/api/videos/{video.pk}/",
+            {
+                "title": "Updated presentation title",
+                "video_url": f"https://drive.google.com/file/d/{DRIVE_ID}abc/view",
+            },
             format="json",
         )
-        second_response = self.client.post(
-            "/api/watch-history/",
-            {"video": video_id},
+
+        video.refresh_from_db()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(Video.objects.count(), 1)
+        self.assertEqual(video.pk, video_response.data["id"])
+        self.assertEqual(video.title, "Updated presentation title")
+        self.assertEqual(video.submitted_by, self.student)
+        self.assertEqual(video.created_at, original_created_at)
+        self.assertGreater(video.updated_at, previous_updated_at)
+
+    def test_administrator_can_edit_a_student_video(self):
+        video_response = self.make_video()
+        staff_user = User.objects.create_user(
+            username="library-staff",
+            email="staff@example.edu",
+            password="not-used-in-force-auth",
+            is_staff=True,
+        )
+        self.client.force_authenticate(staff_user)
+
+        response = self.client.patch(
+            f"/api/videos/{video_response.data['id']}/",
+            {"title": "Admin-edited presentation"},
             format="json",
         )
 
-        self.assertEqual(first_response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(second_response.status_code, status.HTTP_200_OK)
-        self.assertEqual(WatchHistory.objects.filter(student=self.student).count(), 1)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(Video.objects.get().title, "Admin-edited presentation")
 
-        self.client.force_authenticate(self.other_student)
-        history_response = self.client.get("/api/watch-history/")
-        self.assertEqual(history_response.data["count"], 0)
+    def test_watch_history_ui_and_api_are_removed_without_dropping_history(self):
+        video_response = self.make_video()
+        history = WatchHistory.objects.create(student=self.student, video_id=video_response.data["id"])
+
+        self.assertEqual(self.client.get("/api/watch-history/").status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(
+            self.client.post(
+                "/api/watch-history/",
+                {"video": video_response.data["id"]},
+                format="json",
+            ).status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+        self.assertTrue(WatchHistory.objects.filter(pk=history.pk).exists())
+        self.assertNotIn(WatchHistory, admin.site._registry)
+        self.assertTrue(
+            {User, Group, Subject, Video, VideoReport}.issubset(admin.site._registry)
+        )
 
     def test_student_can_report_video_and_admin_can_review_report(self):
         video_response = self.make_video()

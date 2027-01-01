@@ -14,10 +14,13 @@ class StudentAccountApiTests(APITestCase):
     def setUp(self):
         self.register_url = "/api/accounts/register/"
         self.credentials = {
-            "username": "student-one",
+            "roll_number": "student-one",
             "email": "student@example.edu",
             "first_name": "Student",
             "last_name": "One",
+            "year": "2nd",
+            "section": "1",
+            "admission_year": 2025,
             "password": "Secure!Vault-Student-934",
             "password_confirm": "Secure!Vault-Student-934",
         }
@@ -29,9 +32,13 @@ class StudentAccountApiTests(APITestCase):
         user = User.objects.get(username="student-one")
         self.assertTrue(user.check_password(self.credentials["password"]))
         self.assertFalse(user.is_staff)
+        self.assertEqual(user.student_profile.year, "2nd")
+        self.assertEqual(user.student_profile.section, "1")
+        self.assertEqual(user.student_profile.admission_year, 2025)
         self.assertNotIn("password", response.data)
         self.assertNotIn("password_confirm", response.data)
         self.assertEqual(response.data["full_name"], "Student One")
+        self.assertEqual(response.data["roll_number"], "student-one")
 
     def test_registration_rejects_mismatched_passwords(self):
         payload = {**self.credentials, "password_confirm": "Another!Password-48"}
@@ -40,6 +47,18 @@ class StudentAccountApiTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(User.objects.filter(username="student-one").exists())
+
+    def test_registration_rejects_duplicate_roll_number(self):
+        User.objects.create_user(
+            username="student-one",
+            email="prior@example.edu",
+            password="Secure!Prior-Student-903",
+        )
+
+        response = self.client.post(self.register_url, self.credentials, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("roll_number", response.data)
 
     def test_admin_accounts_do_not_consume_student_capacity(self):
         RegistrationCapacity.objects.filter(pk=1).update(capacity=1)
@@ -94,7 +113,7 @@ class StudentAccountApiTests(APITestCase):
 
         token_response = self.client.post(
             "/api/token/",
-            {"username": user.username, "password": "Secure!Login-Student-284"},
+            {"roll_number": user.username, "password": "Secure!Login-Student-284"},
             format="json",
         )
         self.assertEqual(token_response.status_code, status.HTTP_200_OK)
@@ -108,21 +127,7 @@ class StudentAccountApiTests(APITestCase):
 
         self.assertEqual(profile_response.status_code, status.HTTP_200_OK)
         self.assertEqual(profile_response.data["id"], user.pk)
-
-    def test_email_can_be_used_for_login(self):
-        user = User.objects.create_user(
-            username="email-login",
-            email="email-login@example.edu",
-            password="Secure!Email-Student-584",
-        )
-
-        response = self.client.post(
-            "/api/token/",
-            {"username": user.email, "password": "Secure!Email-Student-584"},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(profile_response.data["roll_number"], user.username)
 
     def test_vite_origins_are_allowed_by_cors(self):
         for origin in ("http://localhost:5173", "http://localhost:5174"):

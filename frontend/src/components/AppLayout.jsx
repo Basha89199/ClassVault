@@ -46,7 +46,7 @@ export default function AppLayout() {
         <div className="sidebar-help">
           <div className="sidebar-help__icon"><Upload size={16} /></div>
           <strong>Share what you know</strong>
-          <span>Add a Google Drive link to share your presentation.</span>
+          <span>Add a video link to share your presentation.</span>
           <button type="button" onClick={() => { navigate("/submit"); setSidebarOpen(false); }}>
             Submit a presentation <span aria-hidden="true">→</span>
           </button>

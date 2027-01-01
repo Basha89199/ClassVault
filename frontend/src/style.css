@@ -2273,9 +2273,15 @@ button {
   gap: 6px;
 }
 
-.player-details > .button {
-  min-height: 41px;
+.player-details__actions {
+  display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.player-details__actions > .button {
+  min-height: 41px;
   font-size: 0.75rem;
 }
 

@@ -1,22 +1,38 @@
 from django.db.models import Count, Q
-from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
-from rest_framework.generics import ListCreateAPIView
+from rest_framework.permissions import BasePermission, SAFE_METHODS, IsAdminUser
 from rest_framework.response import Response
 
 from accounts.permissions import IsRegisteredStudent
 
-from .models import Subject, Video, VideoReport, WatchHistory
+from .models import Subject, Video, VideoReport
 from .serializers import (
     SubjectSerializer,
     VideoReportAdminSerializer,
     VideoReportCreateSerializer,
     VideoSerializer,
-    WatchHistoryCreateSerializer,
-    WatchHistorySerializer,
 )
+
+
+class IsVideoOwnerOrAdmin(BasePermission):
+    def has_object_permission(self, request, view, video):
+        return bool(
+            request.method in SAFE_METHODS
+            or request.user.is_staff
+            or request.user.is_superuser
+            or video.submitted_by_id == request.user.pk
+        )
+
+
+class IsStudentOrAdminForVideoChanges(BasePermission):
+    def has_permission(self, request, view):
+        if IsRegisteredStudent().has_permission(request, view):
+            return True
+        return request.method not in SAFE_METHODS and IsAdminUser().has_permission(
+            request, view
+        )
 
 
 class SubjectViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
@@ -51,10 +67,11 @@ class VideoViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
     serializer_class = VideoSerializer
-    permission_classes = (IsRegisteredStudent,)
+    permission_classes = (IsStudentOrAdminForVideoChanges, IsVideoOwnerOrAdmin)
     lookup_value_regex = r"\d+"
     ordering_fields = {
         "created_at": "created_at",
@@ -110,31 +127,3 @@ class VideoViewSet(
         report = serializer.save(student=request.user, video=video)
         response_serializer = VideoReportAdminSerializer(report)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
-
-
-class WatchHistoryListCreateView(ListCreateAPIView):
-    permission_classes = (IsRegisteredStudent,)
-    serializer_class = WatchHistorySerializer
-
-    def get_queryset(self):
-        return (
-            WatchHistory.objects.filter(student=self.request.user)
-            .select_related("video", "video__subject", "video__submitted_by")
-        )
-
-    def create(self, request, *args, **kwargs):
-        input_serializer = WatchHistoryCreateSerializer(data=request.data)
-        input_serializer.is_valid(raise_exception=True)
-        video = input_serializer.validated_data["video"]
-        history, created = WatchHistory.objects.get_or_create(
-            student=request.user,
-            video=video,
-            defaults={"watched_at": timezone.now()},
-        )
-        if not created:
-            history.watched_at = timezone.now()
-            history.save(update_fields=("watched_at",))
-
-        output_serializer = self.get_serializer(history)
-        response_status = status.HTTP_201_CREATED if created else status.HTTP_200_OK
-        return Response(output_serializer.data, status=response_status)

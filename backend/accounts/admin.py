@@ -6,13 +6,17 @@ from django.core.exceptions import ValidationError
 from django import forms
 
 from .capacity import ensure_student_capacity
-from .models import RegistrationCapacity
+from .models import RegistrationCapacity, StudentProfile
 
 
 User = get_user_model()
 
 
 class CapacityAwareUserCreationForm(UserCreationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Roll number"
+
     def clean(self):
         cleaned_data = super().clean()
         if cleaned_data.get("username"):
@@ -24,6 +28,10 @@ class CapacityAwareUserCreationForm(UserCreationForm):
 
 
 class CapacityAwareUserChangeForm(UserChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Roll number"
+
     def clean(self):
         cleaned_data = super().clean()
         if self.instance.pk:
@@ -40,11 +48,19 @@ class CapacityAwareUserChangeForm(UserChangeForm):
         return cleaned_data
 
 
+class StudentProfileInline(admin.StackedInline):
+    model = StudentProfile
+    extra = 0
+    can_delete = False
+    fields = ("year", "section", "admission_year")
+
+
 class StudentAdmin(UserAdmin):
     form = CapacityAwareUserChangeForm
     add_form = CapacityAwareUserCreationForm
+    inlines = (StudentProfileInline,)
     list_display = (
-        "username",
+        "roll_number",
         "email",
         "first_name",
         "last_name",
@@ -54,6 +70,10 @@ class StudentAdmin(UserAdmin):
     )
     list_filter = ("is_active", "is_staff", "is_superuser", "groups")
     search_fields = ("username", "email", "first_name", "last_name")
+
+    @admin.display(description="Roll number", ordering="username")
+    def roll_number(self, user):
+        return user.username
 
 
 admin.site.unregister(User)

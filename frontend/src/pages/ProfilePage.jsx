@@ -35,7 +35,10 @@ export default function ProfilePage() {
           <div className="profile-details">
             <div><span className="profile-details__icon"><UserRound size={17} /></span><span><small>Name</small><strong>{displayName}</strong></span></div>
             <div><span className="profile-details__icon"><Mail size={17} /></span><span><small>Email address</small><strong>{user?.email || "Not provided"}</strong></span></div>
-            <div><span className="profile-details__icon"><ShieldCheck size={17} /></span><span><small>Username</small><strong>{user?.username || "Not provided"}</strong></span></div>
+            <div><span className="profile-details__icon"><ShieldCheck size={17} /></span><span><small>Roll number</small><strong>{user?.roll_number || "Not provided"}</strong></span></div>
+            <div><span className="profile-details__icon"><ShieldCheck size={17} /></span><span><small>Year</small><strong>{user?.year || "Not provided"}</strong></span></div>
+            <div><span className="profile-details__icon"><ShieldCheck size={17} /></span><span><small>Section</small><strong>{user?.section || "Not provided"}</strong></span></div>
+            <div><span className="profile-details__icon"><ShieldCheck size={17} /></span><span><small>Admission year</small><strong>{user?.admission_year || "Not provided"}</strong></span></div>
           </div>
           <div className="profile-card__actions">
             <p>For account changes, please contact your ClassVault administrator.</p>

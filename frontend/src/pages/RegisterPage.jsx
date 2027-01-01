@@ -13,8 +13,11 @@ import { registerStudent } from "../services/library.js";
 const initialValues = {
   first_name: "",
   last_name: "",
-  username: "",
+  roll_number: "",
   email: "",
+  year: "",
+  section: "",
+  admission_year: "",
   password: "",
   password_confirm: ""
 };
@@ -90,8 +93,8 @@ export default function RegisterPage() {
           </label>
         </div>
         <label className="field">
-          <span>Student username</span>
-          <input autoComplete="username" value={values.username} onChange={(event) => update("username", event.target.value)} minLength={3} required />
+          <span>Roll number</span>
+          <input autoComplete="username" value={values.roll_number} onChange={(event) => update("roll_number", event.target.value)} required />
         </label>
         <label className="field">
           <span>College email</span>
@@ -112,6 +115,37 @@ export default function RegisterPage() {
             required
           />
           {emailError && <span id="registration-email-error" className="field__error">{emailError}</span>}
+        </label>
+        <div className="field-row">
+          <label className="field">
+            <span>Year</span>
+            <select value={values.year} onChange={(event) => update("year", event.target.value)} required>
+              <option value="">Choose your year</option>
+              <option value="2nd">2nd year</option>
+              <option value="3rd">3rd year</option>
+              <option value="4th">4th year</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>Section</span>
+            <select value={values.section} onChange={(event) => update("section", event.target.value)} required>
+              <option value="">Choose your section</option>
+              <option value="1">Section 1</option>
+              <option value="2">Section 2</option>
+            </select>
+          </label>
+        </div>
+        <label className="field">
+          <span>Admission year</span>
+          <input
+            type="number"
+            min="1900"
+            max={new Date().getFullYear()}
+            value={values.admission_year}
+            onChange={(event) => update("admission_year", event.target.value)}
+            placeholder="e.g. 2025"
+            required
+          />
         </label>
         <div className="field-row">
           <label className="field">

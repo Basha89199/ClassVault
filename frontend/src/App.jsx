@@ -5,6 +5,7 @@ import { PageLoading } from "./components/Feedback.jsx";
 import { AuthProvider, useAuth } from "./services/auth.jsx";
 import AllSubjectsPage from "./pages/AllSubjectsPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
+import EditVideoPage from "./pages/EditVideoPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LibraryPage from "./pages/LibraryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -58,6 +59,7 @@ export default function App() {
               <Route path="/subjects/:subjectId" element={<SubjectPage />} />
               <Route path="/submit" element={<SubmitVideoPage />} />
               <Route path="/videos/:videoId" element={<VideoPlayerPage />} />
+              <Route path="/videos/:videoId/edit" element={<EditVideoPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
           </Route>
