@@ -941,9 +941,27 @@ button {
   font-weight: 700;
 }
 
+.auth-forgot-link {
+  justify-self: end;
+  margin-top: -8px;
+  color: #4f67d5;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 .form-stack {
   display: grid;
   gap: 17px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .field {
@@ -1276,6 +1294,8 @@ button {
 }
 
 .avatar {
+  position: relative;
+  overflow: hidden;
   display: grid;
   width: 34px;
   height: 34px;
@@ -1287,6 +1307,19 @@ button {
   background: #edf0ff;
   font-size: 0.69rem;
   font-weight: 700;
+}
+
+.avatar__initials {
+  position: relative;
+}
+
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .avatar--small {
@@ -2405,6 +2438,49 @@ button {
 .profile-card__heading > span {
   color: #818ba0;
   font-size: 0.76rem;
+}
+
+.profile-picture-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 15px;
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  background: #fafbfe;
+}
+
+.profile-picture-controls h3,
+.profile-picture-controls p {
+  margin: 0;
+}
+
+.profile-picture-controls h3 {
+  color: #3a455e;
+  font-size: 0.8rem;
+}
+
+.profile-picture-controls p {
+  margin-top: 4px;
+  color: #858fa2;
+  font-size: 0.7rem;
+}
+
+.profile-picture-controls__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-picture-controls__buttons .button {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 0.72rem;
+}
+
+.profile-picture-controls > .notice {
+  margin: 0;
 }
 
 .profile-details {

@@ -39,6 +39,10 @@ class StudentProfile(models.Model):
     year = models.CharField(max_length=3, choices=Year.choices, blank=True)
     section = models.CharField(max_length=1, choices=Section.choices, blank=True)
     admission_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    profile_picture = models.ImageField(
+        upload_to="profile_pictures/",
+        blank=True,
+    )
 
     def __str__(self):
         return f"{self.user.get_username()} profile"

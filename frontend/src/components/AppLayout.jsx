@@ -4,6 +4,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 import Brand from "./Brand.jsx";
 import Sidebar from "./Sidebar.jsx";
+import UserAvatar from "./UserAvatar.jsx";
 import { getDisplayName } from "../services/library.js";
 import { useAuth } from "../services/auth.jsx";
 
@@ -52,7 +53,7 @@ export default function AppLayout() {
           </button>
         </div>
         <div className="sidebar-profile">
-          <span className="avatar avatar--small">{initials(displayName)}</span>
+          <UserAvatar user={user} className="avatar--small" />
           <span className="sidebar-profile__copy">
             <strong>{displayName}</strong>
             <small>Student account</small>
@@ -82,7 +83,7 @@ export default function AppLayout() {
             <kbd>↵</kbd>
           </form>
           <button className="topbar-user" type="button" onClick={() => navigate("/profile")}>
-            <span className="avatar">{initials(displayName)}</span>
+            <UserAvatar user={user} />
             <span className="topbar-user__name">{displayName}</span>
           </button>
         </header>
@@ -92,13 +93,4 @@ export default function AppLayout() {
       </div>
     </div>
   );
-}
-
-function initials(name) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
 }

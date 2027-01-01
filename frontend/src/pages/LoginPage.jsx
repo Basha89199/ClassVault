@@ -40,12 +40,13 @@ export default function LoginPage() {
       {error && <Notice>{error}</Notice>}
       <form className="form-stack" onSubmit={handleSubmit}>
         <label className="field">
-          <span>Roll number</span>
+          <span>Roll number or email</span>
           <input
+            name="roll_number"
             autoComplete="username"
             value={values.roll_number}
             onChange={(event) => setValues({ ...values, roll_number: event.target.value })}
-            placeholder="Enter your roll number"
+            placeholder="Enter your roll number or email"
             required
           />
         </label>
@@ -60,6 +61,9 @@ export default function LoginPage() {
             required
           />
         </label>
+        <Link className="auth-forgot-link" to="/forgot-password">
+          Forgot password?
+        </Link>
         <button className="button button--primary button--full" type="submit" disabled={submitting}>
           {submitting ? "Signing in…" : "Sign in to ClassVault"}
         </button>

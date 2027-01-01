@@ -10,6 +10,43 @@ export async function registerStudent(payload, signal) {
   return response.data;
 }
 
+export async function requestStudentPasswordReset(email, signal) {
+  const response = await api.post(
+    "/accounts/password-reset/",
+    { email },
+    { signal }
+  );
+  return response.data;
+}
+
+export async function confirmStudentPasswordReset(payload, signal) {
+  const response = await api.post(
+    "/accounts/password-reset/confirm/",
+    payload,
+    { signal }
+  );
+  return response.data;
+}
+
+export async function uploadProfilePicture(file, signal) {
+  const formData = new FormData();
+  formData.append("profile_picture", file);
+  const response = await api.patch("/accounts/me/", formData, {
+    signal,
+    headers: { "Content-Type": "multipart/form-data" }
+  });
+  return response.data;
+}
+
+export async function removeProfilePicture(signal) {
+  const response = await api.patch(
+    "/accounts/me/",
+    { profile_picture: null },
+    { signal }
+  );
+  return response.data;
+}
+
 export async function fetchSubjects(params = {}, signal) {
   const response = await api.get("/subjects/", { params, signal });
   return response.data;

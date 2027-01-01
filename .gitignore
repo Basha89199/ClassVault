@@ -23,6 +23,7 @@ secrets.json
 node_modules/
 dist/
 .npm/
+/backend/media/
 
 # Editors and operating systems
 .vscode/

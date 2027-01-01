@@ -14,7 +14,9 @@ playback, and profile routes.
 The frontend expects these Django API routes under `/api`:
 
 - `POST /token/` and `POST /token/refresh/` for JWT authentication
-- `POST /accounts/register/` and `GET /accounts/me/`
+- `POST /accounts/register/`, `GET/PATCH /accounts/me/`
+- `POST /accounts/password-reset/` and
+  `POST /accounts/password-reset/confirm/`
 - `GET /subjects/` and `GET /subjects/{id}/`
 - `GET /videos/`, `GET /videos/{id}/`, `POST /videos/`, and `PATCH /videos/{id}/`
 - `POST /videos/{id}/reports/`
@@ -38,6 +40,10 @@ Staff create, edit, and delete subjects (with unique subject codes) and manage
 videos in Django admin at <http://127.0.0.1:8000/admin/>. Video records can be
 hidden from or restored to the student library there. Subject deletion is
 blocked while videos reference it, preserving those records.
+Authorized staff can also search and edit user accounts, manage student
+academic details, and activate or deactivate selected accounts. Individual
+and bulk user deletion use Django's confirmation screens; superuser and
+currently signed-in administrator accounts are protected from deletion.
 
 ### Test the subject and video workflow
 
@@ -83,6 +89,14 @@ python manage.py runserver
 ```
 
 The Django admin is available at <http://127.0.0.1:8000/admin/>.
+In debug mode, password reset emails are printed by Django's console email
+backend. Configure `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`,
+`EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and
+`DEFAULT_FROM_EMAIL` in `backend\.env` to send real email, and set
+`PASSWORD_RESET_URL` to the frontend reset-password route for the deployment.
+Profile pictures are stored under `backend\media\` and are limited to 4 KB
+(4096 bytes); the browser resizes and compresses JPG, JPEG, and PNG images
+before upload.
 
 ### Start the frontend
 
