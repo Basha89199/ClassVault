@@ -125,9 +125,9 @@ to work when `DB_URL` is not set.
 
 The root `vercel.json` deploys `backend/` as the Django service and `frontend/`
 as the Vite service. The frontend uses the same-origin `/api/` path in
-production; Vercel routes API and Django admin requests to the backend and all
-other paths to the frontend. Django static files are collected into
-`backend\staticfiles\` for Vercel to serve.
+production; Vercel routes API, Django admin, and `/static/` requests to the
+backend and all other paths to the frontend. Django static files are collected
+into `backend\staticfiles\` for Vercel to serve.
 
 Configure these environment variables for the **backend** service in Vercel:
 
