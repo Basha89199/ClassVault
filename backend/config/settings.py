@@ -102,10 +102,51 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+NEON_STORAGE_BUCKET = os.getenv("NEON_STORAGE_BUCKET")
+NEON_STORAGE_SETTINGS = (
+    "AWS_ENDPOINT_URL_S3",
+    "AWS_REGION",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+)
+if os.getenv("VERCEL") == "1" and not NEON_STORAGE_BUCKET:
+    raise RuntimeError("NEON_STORAGE_BUCKET is required when deploying to Vercel.")
+
+if NEON_STORAGE_BUCKET:
+    missing_storage_settings = [
+        name for name in NEON_STORAGE_SETTINGS if not os.getenv(name)
+    ]
+    if missing_storage_settings:
+        raise RuntimeError(
+            "Neon object storage configuration is incomplete: "
+            + ", ".join(missing_storage_settings)
+        )
+
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": NEON_STORAGE_BUCKET,
+                "endpoint_url": os.environ["AWS_ENDPOINT_URL_S3"],
+                "region_name": os.environ["AWS_REGION"],
+                "access_key": os.environ["AWS_ACCESS_KEY_ID"],
+                "secret_key": os.environ["AWS_SECRET_ACCESS_KEY"],
+                "addressing_style": "path",
+                "signature_version": "s3v4",
+                "querystring_auth": True,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
 
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",

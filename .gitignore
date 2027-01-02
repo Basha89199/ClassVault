@@ -24,6 +24,8 @@ node_modules/
 dist/
 .npm/
 /backend/media/
+/backend/staticfiles/
+/.vercel/
 
 # Editors and operating systems
 .vscode/

@@ -94,9 +94,9 @@ backend. Configure `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`,
 `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and
 `DEFAULT_FROM_EMAIL` in `backend\.env` to send real email, and set
 `PASSWORD_RESET_URL` to the frontend reset-password route for the deployment.
-Profile pictures are stored under `backend\media\` and are limited to 4 KB
-(4096 bytes); the browser resizes and compresses JPG, JPEG, and PNG images
-before upload.
+Profile pictures are limited to 4 KB (4096 bytes); the browser resizes and
+compresses JPG, JPEG, and PNG images before upload. Local development stores
+them under `backend\media\`; Vercel uses Neon Object Storage when configured.
 
 ### Start the frontend
 
@@ -120,6 +120,37 @@ enabled (typically `?sslmode=require`). The PostgreSQL driver is included in
 `requirements.txt`. Existing configurations using `DB_ENGINE` and the separate
 `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` variables continue
 to work when `DB_URL` is not set.
+
+### Deploy with Vercel
+
+The root `vercel.json` deploys `backend/` as the Django service and `frontend/`
+as the Vite service. The frontend uses the same-origin `/api/` path in
+production; Vercel routes API and Django admin requests to the backend and all
+other paths to the frontend. Django static files are collected into
+`backend\staticfiles\` for Vercel to serve.
+
+Configure these environment variables for the **backend** service in Vercel:
+
+- `DJANGO_SECRET_KEY`: a strong, unique secret
+- `DJANGO_DEBUG=false`
+- `DJANGO_ALLOWED_HOSTS`: the Vercel hostname(s), comma-separated
+- `DB_URL`: the Neon PostgreSQL connection string
+- `FRONTEND_URL`: the deployed frontend origin, used for password-reset links
+- `NEON_STORAGE_BUCKET=profile-pictures`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`,
+  `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`: Neon Object Storage bucket
+  and credentials
+
+Configure SMTP variables as well if password-reset email should be sent.
+Create the Neon bucket and storage credential on the same Neon branch used by
+the application, then add their values as backend-service environment
+variables in Vercel. Neon does not automatically add object-storage variables
+to Vercel, so configure them there manually. Set `NEON_STORAGE_BUCKET` to
+`profile-pictures`; use the S3 endpoint, region, access key ID, and secret
+access key provided by Neon. The bucket can stay private: Django generates
+signed image URLs. Local development continues to use filesystem storage when
+`NEON_STORAGE_BUCKET` is unset. Vercel deployments fail at startup if the
+bucket is not configured, preventing profile-picture uploads from silently
+using ephemeral local storage.
 
 ## Google Drive note
 

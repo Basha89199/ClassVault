@@ -1,7 +1,9 @@
 import axios from "axios";
 
-const configuredBaseURL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/";
+const defaultBaseURL = import.meta.env.PROD
+  ? "/api/"
+  : "http://127.0.0.1:8000/api/";
+const configuredBaseURL = import.meta.env.VITE_API_BASE_URL || defaultBaseURL;
 const baseURL = configuredBaseURL.replace(/\/+$/, "");
 const AUTH_STORAGE_KEY = "classvault.auth";
 
