@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+import dj_database_url
 from dotenv import load_dotenv
 
 
@@ -67,7 +68,10 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-if os.getenv("DB_ENGINE", "sqlite").lower() == "postgresql":
+DB_URL = os.getenv("DB_URL")
+if DB_URL:
+    DATABASES = {"default": dj_database_url.parse(DB_URL)}
+elif os.getenv("DB_ENGINE", "sqlite").lower() == "postgresql":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",

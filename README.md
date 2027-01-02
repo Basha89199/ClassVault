@@ -113,10 +113,13 @@ Start Django as well for login, registration, and library data requests.
 
 ### PostgreSQL configuration
 
-SQLite is used by default for local development. For PostgreSQL, set
-`DB_ENGINE=postgresql` in `backend\.env` and fill in `DB_NAME`, `DB_USER`,
-`DB_PASSWORD`, `DB_HOST`, and `DB_PORT`. The PostgreSQL driver is included in
-`requirements.txt`.
+SQLite is used by default for local development. To connect to Neon or another
+PostgreSQL database, set `DB_URL` in `backend\.env` to the provider's
+PostgreSQL connection string. For Neon, use the connection string with SSL
+enabled (typically `?sslmode=require`). The PostgreSQL driver is included in
+`requirements.txt`. Existing configurations using `DB_ENGINE` and the separate
+`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` variables continue
+to work when `DB_URL` is not set.
 
 ## Google Drive note
 
